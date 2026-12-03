@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escala do Louvor</title>
+<style>
+  :root{
+    --bg:#f4f1ec; --card:#fff; --ink:#2a2a35; --muted:#8b8b99; --line:#e6e2da;
+    --accent:#5b4bc4; --accent-soft:#ece9fb; --ok:#1f8a5b; --warn:#c77d12;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 14px}
+  h1{font-size:1.4rem;margin:0}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .bar .nav{display:flex;gap:6px;align-items:center}
+  .mes{font-size:1.15rem;font-weight:700;text-transform:capitalize;min-width:160px;text-align:center}
+  button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:10px;text-decoration:none;display:inline-block}
+  button:hover,.btn:hover{border-color:var(--accent)}
+  .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .danger{color:#b3261e}
+  .modo{font-size:.8rem;padding:6px 10px}
+  .modo.on{background:#e3f5ec;border-color:var(--ok);color:var(--ok);font-weight:600}
+  form.inline{display:inline}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:center;padding:4px 0}
+  .dia{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:92px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+  .dia:hover{border-color:var(--accent)}
+  .dia.fora{opacity:.35}
+  .dia.culto{background:#fbfaff;border-color:#d9d4f5}
+  .dia.hoje{outline:2px solid var(--accent)}
+  .num{font-size:.8rem;font-weight:700;color:var(--muted)}
+  .hoje .num{color:var(--accent)}
+  .tag{font-size:.72rem;line-height:1.15;padding:2px 5px;border-radius:6px;background:var(--accent-soft);color:#3b2fa0;font-weight:600;word-break:break-word}
+  .tag.def{background:#f3f0e8;color:var(--muted);font-weight:500;font-style:italic}
+  .tag.edit{background:#e3f5ec;color:var(--ok)}
+  .obs{font-size:.64rem;color:var(--warn)}
+  h2{font-size:1.05rem;margin:22px 0 8px}
+  .prox{display:grid;gap:8px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+  .item .data{min-width:92px;font-weight:700;font-size:.9rem}
+  .item .data small{display:block;color:var(--muted);font-weight:500;text-transform:capitalize}
+  .item .nomes{display:flex;gap:5px;flex-wrap:wrap}
+  .rodape{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .hint{color:var(--muted);font-size:.8rem;margin-top:10px}
+  dialog{border:none;border-radius:16px;padding:0;width:min(440px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(20,20,30,.45)}
+  .m{padding:18px;display:grid;gap:12px}
+  .m h3{margin:0;font-size:1.05rem;text-transform:capitalize}
+  label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px}
+  input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:5px 10px;border-radius:999px;font-size:.85rem;background:var(--accent-soft);border:1px solid transparent}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .leitura{display:flex;gap:6px;flex-wrap:wrap}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:10}
+  .toast.on{opacity:1}
+  .oculto{display:none!important}
+  @media (max-width:600px){
+    .wrap{padding:10px}
+    .dia{min-height:74px;padding:3px}
+    .tag{font-size:.62rem;padding:1px 3px}
+    .item .data{min-width:78px}
+    h1{font-size:1.2rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topo">
+    <h1>🎤 Escala do Louvor</h1>
+    {% if user.is_authenticated %}
+      <form class="inline" method="post" action="{% url 'louvor:logout' %}">
+        {% csrf_token %}
+        <button class="modo on" type="submit">✏️ Modo edição (sair)</button>
+      </form>
+    {% else %}
+      <a class="btn modo" href="{% url 'louvor:login' %}">🔒 Editar</a>
+    {% endif %}
+  </div>
+
+  <div class="bar">
+    <div class="nav">
+      <a class="btn" href="?mes={{ mes_anterior|date:'Y-m' }}" aria-label="Mês anterior">◀</a>
+      <div class="mes">{{ ref|date:"F \d\e Y" }}</div>
+      <a class="btn" href="?mes={{ mes_seguinte|date:'Y-m' }}" aria-label="Próximo mês">▶</a>
+    </div>
+    <a class="btn" href="{% url 'louvor:escala' %}">Hoje</a>
+  </div>
+
+  <div class="grid">
+    <div class="dow">Dom</div><div class="dow">Seg</div><div class="dow">Ter</div>
+    <div class="dow">Qua</div><div class="dow">Qui</div><div class="dow">Sex</div><div class="dow">Sáb</div>
+  </div>
+  <div class="grid">
+    {% for d in dias %}
+      <div class="dia{% if not d.no_mes %} fora{% endif %}{% if d.culto %} culto{% endif %}{% if d.hoje %} hoje{% endif %}"
+           data-data="{{ d.data|date:'Y-m-d' }}"
+           data-titulo="{{ d.data|date:'l, j \d\e F' }}"
+           data-nomes="{{ d.nomes|join:', ' }}"
+           data-obs="{{ d.obs }}"
+           data-culto="{{ d.culto|yesno:'1,0' }}">
+        <span class="num">{{ d.data.day }}</span>
+        {% if d.culto %}
+          {% for n in d.nomes %}<span class="tag{% if d.editado %} edit{% endif %}">{{ n }}</span>
+          {% empty %}<span class="tag def">a definir</span>{% endfor %}
+          {% if d.obs %}<span class="obs">{{ d.obs }}</span>{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <p class="hint">
+    {% if user.is_authenticated %}Toque em um dia para alterar quem vai cantar.{% else %}Toque em um dia para ver quem vai cantar.{% endif %}
+  </p>
+
+  <h2>Próximos cultos</h2>
+  <div class="prox">
+    {% for d in proximos %}
+      <div class="item">
+        <div class="data">{{ d.data|date:"d/m" }}<small>{{ d.data|date:"l" }}{% if d.hoje %} · hoje{% endif %}</small></div>
+        <div class="nomes">
+          {% for n in d.nomes %}<span class="tag{% if d.editado %} edit{% endif %}">{{ n }}</span>
+          {% empty %}<span class="tag def">a definir</span>{% endfor %}
+          {% if d.obs %}<span class="obs">{{ d.obs }}</span>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="rodape">
+    <button class="primary" id="copiar" type="button">📋 Copiar escala do mês (WhatsApp)</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form class="m" method="post" action="{% url 'louvor:salvar' %}">
+    {% csrf_token %}
+    <input type="hidden" name="data" id="fData">
+    <h3 id="dlgTitulo"></h3>
+
+    {% if user.is_authenticated %}
+      <div>
+        <label for="fNomes">Quem vai cantar (separe por vírgula)</label>
+        <input type="text" name="nomes" id="fNomes" placeholder="Ex: Flávio, Dan" autocomplete="off">
+      </div>
+      <div>
+        <label>Toque para adicionar</label>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div>
+        <label for="fObs">Observação (opcional)</label>
+        <input type="text" name="obs" id="fObs" placeholder="Ex: revezamento" autocomplete="off" maxlength="200">
+      </div>
+      <div class="acoes">
+        <button type="submit" class="danger" formaction="{% url 'louvor:restaurar' %}">Voltar ao padrão</button>
+        <button type="button" id="fechar">Cancelar</button>
+        <button type="submit" class="primary">Salvar</button>
+      </div>
+    {% else %}
+      <div>
+        <label>Quem vai cantar</label>
+        <div class="leitura" id="leitura"></div>
+      </div>
+      <div class="acoes">
+        <button type="button" id="fechar">Fechar</button>
+      </div>
+    {% endif %}
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+{{ conhecidos|json_script:"conhecidos" }}
+{{ texto_whatsapp|json_script:"texto-whatsapp" }}
+
+<script>
+const EDITOR = {{ user.is_authenticated|yesno:"true,false" }};
+const dlg = document.getElementById("dlg");
+
+function aviso(t){
+  const el = document.getElementById("toast");
+  el.textContent = t; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 2000);
+}
+
+document.querySelectorAll(".dia").forEach(cel => {
+  cel.addEventListener("click", () => {
+    document.getElementById("dlgTitulo").textContent = cel.dataset.titulo;
+    const nomes = cel.dataset.nomes;
+    if (EDITOR){
+      document.getElementById("fData").value = cel.dataset.data;
+      const campo = document.getElementById("fNomes");
+      campo.value = nomes;
+      document.getElementById("fObs").value = cel.dataset.obs;
+      const chips = document.getElementById("chips");
+      chips.innerHTML = "";
+      JSON.parse(document.getElementById("conhecidos").textContent).forEach(n => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = "+ " + n;
+        b.onclick = () => {
+          const atual = campo.value.split(",").map(x => x.trim()).filter(Boolean);
+          if (!atual.includes(n)) atual.push(n);
+          campo.value = atual.join(", ");
+        };
+        chips.appendChild(b);
+      });
+    } else {
+      const box = document.getElementById("leitura");
+      box.innerHTML = "";
+      const lista = nomes ? nomes.split(",").map(x => x.trim()) : [];
+      if (cel.dataset.culto !== "1"){ lista.length = 0; }
+      const itens = lista.length ? lista : [cel.dataset.culto === "1" ? "a definir" : "sem culto"];
+      itens.forEach(n => {
+        const s = document.createElement("span");
+        s.className = "tag" + (lista.length ? "" : " def");
+        s.textContent = n;
+        box.appendChild(s);
+      });
+      if (cel.dataset.obs){
+        const o = document.createElement("span");
+        o.className = "obs"; o.textContent = cel.dataset.obs; box.appendChild(o);
+      }
+    }
+    dlg.showModal();
+  });
+});
+document.getElementById("fechar").onclick = () => dlg.close();
+
+document.getElementById("copiar").onclick = async () => {
+  const texto = JSON.parse(document.getElementById("texto-whatsapp").textContent);
+  try { await navigator.clipboard.writeText(texto); aviso("Copiado! Cole no WhatsApp"); }
+  catch(e){ prompt("Copie o texto abaixo:", texto); }
+};
+
+{% for m in messages %}aviso("{{ m|escapejs }}");{% endfor %}
+</script>
+</body>
+</html>

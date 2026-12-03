@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar – Escala do Louvor</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f1ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2a2a35}
+  form{background:#fff;border:1px solid #e6e2da;border-radius:16px;padding:22px;width:min(380px,92vw);display:grid;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+  h1{font-size:1.2rem;margin:0}
+  label{font-size:.8rem;color:#8b8b99;display:block;margin-bottom:4px}
+  input{width:100%;font:inherit;padding:10px;border:1px solid #e6e2da;border-radius:10px}
+  button{font:inherit;cursor:pointer;border:0;background:#5b4bc4;color:#fff;padding:10px 12px;border-radius:10px}
+  .erro{color:#b3261e;font-size:.85rem}
+  a{color:#5b4bc4;font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<form method="post">
+  {% csrf_token %}
+  <h1>🔒 Entrar para editar</h1>
+  {% if form.errors %}<div class="erro">Usuário ou senha incorretos.</div>{% endif %}
+  <div>
+    <label for="id_username">Usuário</label>
+    <input type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+  </div>
+  <div>
+    <label for="id_password">Senha</label>
+    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+  </div>
+  <input type="hidden" name="next" value="{{ next|default:'' }}">
+  <button type="submit">Entrar</button>
+  <a href="{% url 'louvor:escala' %}">← Voltar para a escala</a>
+</form>
+</body>
+</html>
